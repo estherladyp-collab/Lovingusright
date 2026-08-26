@@ -669,6 +669,11 @@
       ticking = false;
       var past = world.getBoundingClientRect().bottom <= 0;
       world.classList.toggle('sw-past', past);
+      // The page's own sticky nav and the world's own fixed topbar both sit at
+      // top:0 with the same z-index — while the world is active they visibly
+      // overlap (a flickering double logo/CTA right after load). Only one of
+      // the two navs should ever be on screen at a time.
+      document.body.classList.toggle('sw-past', past);
     }
     function onScroll(){ if(!ticking){ ticking = true; requestAnimationFrame(sync); } }
     sync();
@@ -681,6 +686,11 @@
      from hit-testing and paint (visibility, not display, so #world keeps its
      scroll-height and nothing jumps). */
   #world.sw-past{ visibility: hidden; pointer-events: none; }
+
+  /* The site's own nav only takes over once the cinematic intro (with its own
+     topbar/CTA) has scrolled out of view — never show both at once. */
+  .site-nav{ visibility: hidden; pointer-events: none; }
+  body.sw-past .site-nav{ visibility: visible; pointer-events: auto; }
 
   /* The engine's edge-gradient scrim (.sw-copylayer::before) fades out well
      before the copy column's right edge against our warm/busy photo scenes,
@@ -698,12 +708,15 @@
 
   /* Make the persistent "take the quiz" escape hatch impossible to miss while
      the cinematic intro plays — the quiz is the point, the intro is a lead-in. */
+  /* Fixed brand color (not the rotating per-scene --sw-accent) so this button
+     never ends up the same fill as the active nav pill next to it. */
   #world .sw-topcta{
-    background: var(--rust, #B15E34);
+    background: var(--maroon-deep, #3F2624);
     color: var(--cream, #F1E7D6);
-    padding: 10px 20px;
+    padding: 10px 22px;
     border-radius: 999px;
     font-weight: 700;
+    box-shadow: 0 6px 16px -6px rgba(21,12,10,0.5);
   }
 </style>
 
