@@ -176,6 +176,9 @@
     display:grid;place-items:center;margin:0 auto 16px;font-size:1.6rem;
   }
   .success p{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;line-height:1.25}
+  .success .confirm-note{font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:500;color:var(--muted);margin-top:12px}
+  .form-error{display:none;background:#fff1ef;border:1px solid #e8b4ae;color:#8a1c14;border-radius:14px;padding:14px 16px;font-size:.95rem;font-weight:500;text-align:center}
+  .form-error.show{display:block}
   .is-done form{display:none}
   .is-done .success{display:block}
 
@@ -336,6 +339,7 @@
           </div>
           <!-- Honest-people-only spam trap: bots fill this, humans never see it -->
           <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="form-error" id="formError" role="alert">Sorry, something went wrong and your signup did not go through. Please try again in a moment.</div>
           <button class="btn" type="submit" id="submitBtn">Join the Waitlist</button>
           <p class="fineprint">We’ll only use your email to send updates about this book.</p>
         </form>
@@ -343,6 +347,7 @@
         <div class="success" id="successBox" role="status" aria-live="polite">
           <div class="tick">✓</div>
           <p>You’re on the waitlist. We’ll email you when the book is ready.</p>
+          <p class="confirm-note">One more step: check your inbox (and spam folder) for a confirmation email and click the link inside.</p>
         </div>
       </div>
     </div>
@@ -529,14 +534,12 @@
     if(badName){ fn.focus(); return; }
     if(badMail){ em.focus(); return; }
 
-    btn.disabled = true; btn.textContent = "Joining…";
+    btn.disabled = true; btn.textContent = "Joining…"; document.getElementById("formError").classList.remove("show");
     saveSubscriber({first_name:name,email:mail})
       .then(function(){ card.classList.add("is-done"); })
       .catch(function(){
         btn.disabled = false; btn.textContent = "Join the Waitlist";
-        var err = document.getElementById("emError");
-        err.textContent = "Something went wrong. Please try again.";
-        setErr(document.getElementById("emField"),em,true);
+        document.getElementById("formError").classList.add("show");
       });
   });
 })();
