@@ -454,7 +454,7 @@
   /* ============================================================
      CONNECT YOUR EMAIL TOOL (replace the stub in saveSubscriber)
      ------------------------------------------------------------
-     Right now submissions are only saved in THIS browser
+     (Old note, now replaced by MailerLite below.) Submissions used to be saved in THIS browser
      (localStorage) so you can preview the full experience.
      Before launch, connect ONE of these:
 
@@ -476,23 +476,20 @@
 
      Simplest option: paste your endpoint URL below.
      ============================================================ */
-  var WAITLIST_ENDPOINT = ""; // e.g. "https://your-endpoint.example/subscribe"
+  /* MailerLite: group "Ready to Love Again Waitlist", form 205602784584664196 */
+  var ML_ACCOUNT = "2782954";
+  var ML_FORM = "205602784584664196";
+  var ML_URL = "https://assets.mailerlite.com/jsonp/" + ML_ACCOUNT + "/forms/" + ML_FORM + "/subscribe";
 
   function saveSubscriber(data){
-    if(WAITLIST_ENDPOINT){
-      return fetch(WAITLIST_ENDPOINT,{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(data)
-      }).then(function(r){ if(!r.ok) throw new Error("Request failed"); });
-    }
-    /* TEMPORARY preview mode: stored only in this browser */
-    try{
-      var list = JSON.parse(localStorage.getItem("book_waitlist")||"[]");
-      list.push(Object.assign({created_at:new Date().toISOString()},data));
-      localStorage.setItem("book_waitlist",JSON.stringify(list));
-    }catch(e){}
-    return Promise.resolve();
+    var body = new FormData();
+    body.append("fields[name]", data.first_name);
+    body.append("fields[email]", data.email);
+    body.append("ml-submit", "1");
+    body.append("anticsrf", "true");
+    return fetch(ML_URL,{method:"POST",body:body})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(!j || j.success !== true) throw new Error("MailerLite rejected"); });
   }
 
   /* Footer year */
